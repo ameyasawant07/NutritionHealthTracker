@@ -40,11 +40,17 @@ A comprehensive, state-of-the-art Android application for tracking personal nutr
 
 ### 📊 1. Personal Dashboard & Trackers
 - **Daily Progress**: Real-time completion progress tracking water, meals, workouts, and sleep goals.
-- **Streak & Consistency**: Daily logging streak counter (`🔥 X Days`) and milestone achievement badges (7-day, 30-day, 100-day targets).
-- **Weight & BMI Tracker**: Weight logging with auto-calculated BMI trends, category classification (*Underweight*, *Normal Weight*, *Overweight*, *Obese*), and weight history log.
-- **Water Tracker**: Daily water target tracking (e.g. 2500 ml), quick intake buttons (+250ml, +500ml), and progress bar.
+- **⚡ Instant Hardware Step Counter**: Integrated hardware pedometer step detector (`StepTrackerManager`) featuring real-time stride validation, instant step counting while walking with phone in pocket, zero app restart lag, and dynamic dashboard sync.
+- **🔗 Automatic Health Connect SDK Integration**: Direct integration with **Android Health Connect** (`androidx.health.connect:connect-client:1.1.0-alpha10`) for automated background tracking of **Steps**, **Distance**, **Active Calories**, **Total Calories Burned**, **Exercise Sessions**, **Speed**, **Heart Rate**, **Weight**, **Sleep**, and **Hydration**.
+- **System Settings Registration**: Full Android 14+ system registration using `<queries>` and `ViewPermissionUsageActivity` alias (`android.permission.START_VIEW_PERMISSION_USAGE`), registering the app directly under **Health Connect → App Permissions**.
+- **Data Provenance & Deduplication**: All records maintain transparent source tags (`Source: Health Connect` vs `Source: Hardware Sensor` vs `Source: Manual`) with `healthConnectRecordId` deduplication.
+- **📅 Standardized Date Formatting (`dd/MM/yyyy`)**: Unified `dd/MM/yyyy` date format across all health histories (BMI, Water, Weight, Sleep, Exercise) with clean multi-row item structures to eliminate text overlapping.
+- **🔥 Streak & Milestone Badges**: Daily logging streak counter (`🔥 X Days`) and milestone achievement badges: **3-Day Starter**, **7-Day Consistency**, **14-Day Momentum**, **30-Day Master**, and **👑 100-Day Legend!**.
+- **Weight & BMI Tracker**: Weight logging with auto-calculated BMI trends, category classification (*Underweight*, *Normal Weight*, *Overweight*, *Obese*), and structured BMI history log.
+- **Water Tracker**: Daily water target tracking (e.g. 2500 ml), quick intake buttons (+250ml, +500ml), progress bar, and history timeline.
 - **Nutrition & Meal Logger**: Calorie intake tracking broken down into **Breakfast**, **Lunch**, **Dinner**, and **Snacks**.
 - **Exercise & Sleep Tracker**: Duration logging, workout intensity, bedtime/wake time recording, and sleep quality rating.
+- **🎛️ Full Dashboard Navigation**: Main dashboard cards for instant navigation to **🧠 Smart Recommendations**, **☁️ Cloud Sync Settings**, **🔔 Notification Reminders**, **💙 Health Connect Integration**, **👤 Profile & Settings**, **💡 Health Tips**, and **👣 Live Activity Tracking**.
 
 ---
 
@@ -102,6 +108,7 @@ A comprehensive, state-of-the-art Android application for tracking personal nutr
 ## 🛠️ Technology Stack
 
 - **Language**: Java 17
+- **Health Data Layer**: [Android Health Connect SDK](https://developer.android.com/health-and-fitness/guides/health-connect) (`androidx.health.connect:connect-client:1.1.0-alpha10`)
 - **UI Framework**: Android AppCompat, Material Design Components (`MaterialCardView`, `MaterialButtonToggleGroup`, `SwitchMaterial`)
 - **Analytics & Charts**: [MPAndroidChart](https://github.com/PhilJay/MPAndroidChart)
 - **Document Generation**: Native Android `PdfDocument` API, RTF Engine for Word `.doc` files
@@ -127,6 +134,8 @@ com.example.nutritionhealthtracker/
 │   └── FoodScanHistoryAdapter.java
 │
 ├── models/                    # Data models
+│   ├── ActivityRecord.java
+│   ├── DailyActivitySummary.java
 │   ├── SavedReport.java
 │   ├── PendingSyncItem.java
 │   ├── NutritionRecord.java
@@ -140,6 +149,13 @@ com.example.nutritionhealthtracker/
 │   └── ChatMessage.java
 │
 ├── utils/                     # Engines, Managers, and Database Helpers
+│   ├── HealthConnectManager.java
+│   ├── HealthConnectPermissionManager.java
+│   ├── HealthConnectSyncEngine.java
+│   ├── SmartAutomaticTrackingEngine.java
+│   ├── StepTrackerManager.java
+│   ├── ActivityDataMapper.java
+│   ├── HealthConnectAvailability.java
 │   ├── DataManager.java
 │   ├── NetworkMonitor.java
 │   ├── OfflineBannerHelper.java
@@ -157,7 +173,7 @@ com.example.nutritionhealthtracker/
 │   ├── AlarmReceiver.java
 │   └── BootReceiver.java
 │
-└── Activities                 # App activities (MainActivity, ReportsActivity, FoodScanActivity, etc.)
+└── Activities                 # App activities (MainActivity, HealthConnectSettingsActivity, ReportsActivity, FoodScanActivity, etc.)
 ```
 
 ---

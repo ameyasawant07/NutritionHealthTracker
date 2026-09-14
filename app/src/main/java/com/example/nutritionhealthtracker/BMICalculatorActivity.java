@@ -153,7 +153,7 @@ public class BMICalculatorActivity extends AppCompatActivity {
         cardResult.setVisibility(View.VISIBLE);
 
         // Save record automatically
-        String currentDate = new SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.US).format(new Date());
+        String currentDate = new SimpleDateFormat("dd/MM/yyyy, hh:mm a", Locale.US).format(new Date());
         BMIRecord record = new BMIRecord(currentDate, heightCm, weightKg, bmi, category);
         DataManager.saveBMIRecord(this, record);
 

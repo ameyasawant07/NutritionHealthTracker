@@ -28,8 +28,8 @@ public class ProfileActivity extends AppCompatActivity {
     private TextInputEditText etUsername, etName, etAge, etHeight, etWeight;
     private Spinner spGender;
     private MaterialButton btnSave, btnLogout, btnNotifSettings;
-    private MaterialCardView cardDietLink;
-    private TextView tvCalorieHint;
+    private MaterialCardView cardDietLink, cardHealthConnect;
+    private TextView tvCalorieHint, tvHealthConnectStatus;
     private Toolbar toolbar;
     private SwitchMaterial switchDarkMode;
 
@@ -80,6 +80,12 @@ public class ProfileActivity extends AppCompatActivity {
             cardDietLink.setOnClickListener(v -> startActivity(new Intent(this, CalorieGuideActivity.class)));
         }
 
+        cardHealthConnect = findViewById(R.id.cardHealthConnectProfile);
+        tvHealthConnectStatus = findViewById(R.id.tvProfileHealthConnectStatus);
+        if (cardHealthConnect != null) {
+            cardHealthConnect.setOnClickListener(v -> startActivity(new Intent(this, HealthConnectSettingsActivity.class)));
+        }
+
         btnSave.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -111,6 +117,18 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         updateCalorieHint();
+        updateHealthConnectStatus();
+    }
+
+    private void updateHealthConnectStatus() {
+        if (tvHealthConnectStatus != null) {
+            boolean isConnected = DataManager.isHealthConnectConnected(this);
+            if (isConnected) {
+                tvHealthConnectStatus.setText("Status: 🟢 Connected");
+            } else {
+                tvHealthConnectStatus.setText("Status: ⚪ Not Connected (Tap to connect)");
+            }
+        }
     }
 
     private void updateCalorieHint() {

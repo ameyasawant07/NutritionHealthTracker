@@ -114,6 +114,33 @@ public class AIHealthAssistantEngine {
             return "🛑 **Health Safety Warning**: Extreme calorie restriction, starvation, or crash diets are dangerous to your health and lead to muscle loss and nutrient deficiencies. A safe, sustainable weight loss target is 0.5–1 kg per week with a balanced diet.\n\nYour target intake is **" + ctx.targetCalories + " kcal/day**. Let's focus on healthy, nutrient-dense foods!";
         }
 
+        // Activity & Health Connect query
+        if (q.contains("active") || q.contains("steps") || q.contains("how active") || q.contains("workout today") || q.contains("activity today")) {
+            String todayKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+            com.example.nutritionhealthtracker.models.DailyActivitySummary summary = DataManager.getDailyActivitySummary(context, todayKey);
+            if (summary != null && summary.getSteps() > 0) {
+                StringBuilder sb = new StringBuilder();
+                sb.append("🏃 **Today's Activity Summary for ").append(ctx.userName).append("**:\n\n");
+                sb.append("• **Steps**: ").append(String.format(Locale.US, "%,d", summary.getSteps())).append(" / ").append(String.format(Locale.US, "%,d", DataManager.getUserStepGoal(context))).append(" steps\n");
+                sb.append("• **Distance**: ").append(String.format(Locale.US, "%.1f km", summary.getDistanceKm())).append("\n");
+                sb.append("• **Active Calories**: ").append(String.format(Locale.US, "%.0f kcal", summary.getActivityCalories())).append("\n");
+                sb.append("• **Active Time**: ").append(summary.getActiveMinutes()).append(" mins\n");
+                sb.append("• **Workouts**: ").append(summary.getWorkoutCount()).append("\n");
+                if (summary.getAverageHeartRate() > 0) {
+                    sb.append("• **Avg Heart Rate**: ").append(String.format(Locale.US, "%.0f BPM", summary.getAverageHeartRate())).append("\n");
+                }
+                sb.append("\nSource: ").append(summary.getStepsSource() != null ? summary.getStepsSource() : "Health Connect");
+                return sb.toString();
+            } else {
+                int exMins = DataManager.getExerciseMinutesForDate(context, todayKey);
+                if (exMins > 0) {
+                    return "🏃 **Today's Activity for " + ctx.userName + "**:\n\n• **Exercise Duration**: " + exMins + " mins (Manual Log)\n\nTip: Connect Health Connect in Profile to track steps, distance, active calories, and heart rate automatically!";
+                } else {
+                    return "🏃 **Activity Data Unavailable**: No step or workout data has been recorded for today yet.\n\nYou can connect Health Connect from **Profile → Health Connect Integration** to track your steps automatically, or add a workout manually in **Exercise Tracker**!";
+                }
+            }
+        }
+
         // Question 1: What should I eat for breakfast today?
         if (q.contains("breakfast")) {
             String bSuggestion = ctx.dietaryType.equalsIgnoreCase("Non-Veg") ?

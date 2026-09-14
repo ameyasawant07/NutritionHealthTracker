@@ -47,12 +47,15 @@
 
                     <TextView
                         android:id="@+id/tvWaterDate"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Today\'s Water Intake"
+                        android:gravity="center"
+                        android:text="Today's Water Intake"
                         android:textColor="@color/text_secondary"
-                        android:textSize="14sp" />
+                        android:textSize="13sp"
+                        android:maxLines="2"
+                        android:ellipsize="end" />
 
                     <!-- Big Intake Counter -->
                     <TextView

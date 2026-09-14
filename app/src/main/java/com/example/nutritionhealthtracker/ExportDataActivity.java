@@ -27,6 +27,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -151,6 +152,28 @@ public class ExportDataActivity extends AppCompatActivity {
             csv.append(esc(r.getDate())).append(",").append(esc(r.getSleepTime())).append(",")
                .append(esc(r.getWakeTime())).append(",").append(r.getDurationHours()).append("\n");
         }
+        csv.append("\n");
+
+        csv.append("--- DAILY ACTIVITY & HEALTH CONNECT HISTORY ---\n");
+        csv.append("Date,Steps,Distance (km),Activity Calories (kcal),Active Minutes,Workouts,Avg Heart Rate (BPM),Source\n");
+        SimpleDateFormat keyFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        Calendar cal = Calendar.getInstance();
+        for (int i = 0; i < 30; i++) {
+            String dateKeyStr = keyFormat.format(cal.getTime());
+            com.example.nutritionhealthtracker.models.DailyActivitySummary summary = DataManager.getDailyActivitySummary(this, dateKeyStr);
+            if (summary != null) {
+                csv.append(esc(summary.getDate())).append(",")
+                   .append(summary.getSteps()).append(",")
+                   .append(String.format(Locale.US, "%.1f", summary.getDistanceKm())).append(",")
+                   .append(String.format(Locale.US, "%.0f", summary.getActivityCalories())).append(",")
+                   .append(summary.getActiveMinutes()).append(",")
+                   .append(summary.getWorkoutCount()).append(",")
+                   .append(String.format(Locale.US, "%.0f", summary.getAverageHeartRate())).append(",")
+                   .append(esc(summary.getStepsSource())).append("\n");
+            }
+            cal.add(Calendar.DAY_OF_YEAR, -1);
+        }
+        csv.append("\n");
 
         shareFile("NutritionHealthTracker_" + username + "_" + todayStr + ".csv",
                 csv.toString().getBytes(), "text/csv", "Save / Share CSV Export");

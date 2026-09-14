@@ -65,7 +65,7 @@ public class WaterTrackerActivity extends AppCompatActivity {
         btnReset = findViewById(R.id.btnResetWater);
 
         todayDateKey = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-        displayDate = new SimpleDateFormat("dd MMMM yyyy", Locale.US).format(new Date());
+        displayDate = new SimpleDateFormat("dd/MM/yyyy", Locale.US).format(new Date());
         tvDate.setText("Today\'s Intake (" + displayDate + ")");
 
         // Load active user's saved target and today's water intake

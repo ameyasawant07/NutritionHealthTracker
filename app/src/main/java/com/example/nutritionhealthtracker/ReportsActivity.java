@@ -45,6 +45,7 @@ public class ReportsActivity extends AppCompatActivity implements SavedReportsAd
     private TextView tvHeader, tvStartWeight, tvCurrentWeight, tvWeightChange, tvAvgBMI;
     private TextView tvAvgWater, tvAvgCalories, tvAvgSleep, tvTotalExercise;
     private TextView tvNutritionDays, tvStreak;
+    private TextView tvRepSteps, tvRepDistance, tvRepActivityCalories, tvRepMostActiveDay;
     private MaterialButton btnSaveReportSnapshot;
 
     // Views — Saved Archive
@@ -94,6 +95,12 @@ public class ReportsActivity extends AppCompatActivity implements SavedReportsAd
 
         tvNutritionDays = findViewById(R.id.tvRepNutritionDays);
         tvStreak = findViewById(R.id.tvRepStreak);
+
+        tvRepSteps = findViewById(R.id.tvRepSteps);
+        tvRepDistance = findViewById(R.id.tvRepDistance);
+        tvRepActivityCalories = findViewById(R.id.tvRepActivityCalories);
+        tvRepMostActiveDay = findViewById(R.id.tvRepMostActiveDay);
+
         btnSaveReportSnapshot = findViewById(R.id.btnSaveReportSnapshot);
 
         // Saved views
@@ -249,7 +256,41 @@ public class ReportsActivity extends AppCompatActivity implements SavedReportsAd
         for (int i = 0; i < exCount; i++) liveTotalExercise += exList.get(i).getDurationMinutes();
         tvTotalExercise.setText(liveTotalExercise + " mins");
 
-        // 6. Streak Status
+        // 6. Health Connect Activity Totals (Steps, Distance, Activity Calories, Most Active Day)
+        int totalStepsSum = 0;
+        double totalDistKmSum = 0.0;
+        double totalActCalsSum = 0.0;
+        int maxStepsInDay = 0;
+        String mostActiveDateStr = "--";
+
+        SimpleDateFormat keyFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        SimpleDateFormat displayFormat = new SimpleDateFormat("dd MMM", Locale.US);
+        Calendar cal = Calendar.getInstance();
+
+        for (int i = 0; i < liveTotalDays; i++) {
+            String dateKeyStr = keyFormat.format(cal.getTime());
+            com.example.nutritionhealthtracker.models.DailyActivitySummary summary = DataManager.getDailyActivitySummary(this, dateKeyStr);
+            if (summary != null) {
+                totalStepsSum += summary.getSteps();
+                totalDistKmSum += summary.getDistanceKm();
+                totalActCalsSum += summary.getActivityCalories();
+                if (summary.getSteps() > maxStepsInDay) {
+                    maxStepsInDay = summary.getSteps();
+                    mostActiveDateStr = displayFormat.format(cal.getTime()) + " (" + String.format(Locale.US, "%,d", summary.getSteps()) + " steps)";
+                }
+            }
+            cal.add(Calendar.DAY_OF_YEAR, -1);
+        }
+
+        int avgSteps = totalStepsSum / liveTotalDays;
+        double avgDistance = totalDistKmSum / liveTotalDays;
+
+        if (tvRepSteps != null) tvRepSteps.setText(String.format(Locale.US, "Average Steps: %,d steps/day (Total: %,d)", avgSteps, totalStepsSum));
+        if (tvRepDistance != null) tvRepDistance.setText(String.format(Locale.US, "Average Distance: %.1f km/day (Total: %.1f km)", avgDistance, totalDistKmSum));
+        if (tvRepActivityCalories != null) tvRepActivityCalories.setText(String.format(Locale.US, "Total Activity Calories: %.0f kcal", totalActCalsSum));
+        if (tvRepMostActiveDay != null) tvRepMostActiveDay.setText("Most Active Day: " + mostActiveDateStr);
+
+        // 7. Streak Status
         liveCurrentStreak = DataManager.getCurrentStreak(this);
         liveLongestStreak = DataManager.getLongestStreak(this);
         tvStreak.setText("Current Streak: " + liveCurrentStreak + " days (Best: " + liveLongestStreak + " days)");

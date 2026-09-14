@@ -33,10 +33,19 @@ public class BMIHistoryAdapter extends RecyclerView.Adapter<BMIHistoryAdapter.Vi
     private String formatDate(String dateStr) {
         if (dateStr == null || dateStr.trim().isEmpty()) return "";
         String str = dateStr.trim();
+        // Handle "dd/MM/yyyy, hh:mm a" format (stored by BMICalculatorActivity)
+        if (str.contains(",")) {
+            // Split into date part and time part for clear display
+            String[] parts = str.split(",", 2);
+            String datePart = parts[0].trim();
+            String timePart = parts.length > 1 ? parts[1].trim() : "";
+            return datePart + (timePart.isEmpty() ? "" : "  " + timePart);
+        }
+        // Handle "yyyy-MM-dd" format
         if (str.matches("\\d{4}-\\d{2}-\\d{2}")) {
             try {
                 SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-                SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+                SimpleDateFormat outputFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
                 Date date = inputFormat.parse(str);
                 if (date != null) {
                     return outputFormat.format(date);

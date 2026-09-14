@@ -33,7 +33,7 @@ public class ExerciseHistoryAdapter extends RecyclerView.Adapter<ExerciseHistory
         if (str.matches("\\d{4}-\\d{2}-\\d{2}")) {
             try {
                 SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-                SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+                SimpleDateFormat outputFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
                 Date date = inputFormat.parse(str);
                 if (date != null) {
                     return outputFormat.format(date);
@@ -56,7 +56,8 @@ public class ExerciseHistoryAdapter extends RecyclerView.Adapter<ExerciseHistory
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         ExerciseRecord record = records.get(position);
         holder.tvType.setText("🏃 " + record.getExerciseType());
-        holder.tvDate.setText(formatDate(record.getDate()) + " • " + record.getTime());
+        String sourceTag = "HEALTH_CONNECT".equalsIgnoreCase(record.getSource()) ? "Health Connect" : "Manual";
+        holder.tvDate.setText(formatDate(record.getDate()) + " • " + record.getTime() + " • " + sourceTag);
         holder.tvDuration.setText(record.getDurationMinutes() + " min");
     }
 

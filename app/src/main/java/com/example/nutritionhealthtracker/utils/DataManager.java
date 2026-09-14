@@ -12,6 +12,8 @@ import com.example.nutritionhealthtracker.models.SavedReport;
 import com.example.nutritionhealthtracker.models.SleepRecord;
 import com.example.nutritionhealthtracker.models.WaterRecord;
 import com.example.nutritionhealthtracker.models.WeightRecord;
+import com.example.nutritionhealthtracker.models.ActivityRecord;
+import com.example.nutritionhealthtracker.models.DailyActivitySummary;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -55,6 +57,13 @@ public class DataManager {
     private static final String BASE_KEY_EXERCISE_HISTORY = "exercise_history_json";
     private static final String BASE_KEY_SLEEP_HISTORY = "sleep_history_json";
     private static final String BASE_KEY_SAVED_REPORTS_HISTORY = "saved_reports_history_json";
+    private static final String BASE_KEY_HEALTH_CONNECT_CONNECTED = "hc_connected";
+    private static final String BASE_KEY_HEALTH_CONNECT_LAST_SYNC = "hc_last_sync_ts";
+    private static final String BASE_KEY_STEP_GOAL = "user_step_goal";
+    private static final String BASE_KEY_DAILY_ACTIVITY_PREFIX = "daily_activity_summary_";
+    private static final String BASE_KEY_ACTIVITY_HISTORY = "activity_history_json";
+    private static final String BASE_KEY_PEDOMETER_STEPS_PREFIX = "pedometer_steps_";
+    private static final String BASE_KEY_PEDOMETER_BASELINE_PREFIX = "pedometer_baseline_";
 
     // Base Keys — Daily Singles
     private static final String BASE_KEY_WATER_TARGET = "water_target_ml";
@@ -383,13 +392,27 @@ public class DataManager {
 
     public static void saveWeightRecord(Context context, WeightRecord record) {
         List<WeightRecord> history = getWeightHistory(context);
-        history.add(0, record);
+        boolean updated = false;
+        if (record.getHealthConnectRecordId() != null && !record.getHealthConnectRecordId().isEmpty()) {
+            for (int i = 0; i < history.size(); i++) {
+                if (record.getHealthConnectRecordId().equals(history.get(i).getHealthConnectRecordId())) {
+                    history.set(i, record);
+                    updated = true;
+                    break;
+                }
+            }
+        }
+        if (!updated) {
+            history.add(0, record);
+        }
         JSONArray arr = new JSONArray();
         for (WeightRecord item : history) {
             try {
                 JSONObject o = new JSONObject();
                 o.put("date", item.getDate()); o.put("dateKey", item.getDateKey());
                 o.put("time", item.getTime()); o.put("weightKg", item.getWeightKg());
+                o.put("source", item.getSource());
+                o.put("healthConnectRecordId", item.getHealthConnectRecordId());
                 arr.put(o);
             } catch (JSONException e) { e.printStackTrace(); }
         }
@@ -403,7 +426,14 @@ public class DataManager {
             JSONArray arr = new JSONArray(json);
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.getJSONObject(i);
-                list.add(new WeightRecord(o.optString("date"), o.optString("dateKey"), o.optString("time"), o.optDouble("weightKg")));
+                list.add(new WeightRecord(
+                        o.optString("date"),
+                        o.optString("dateKey"),
+                        o.optString("time"),
+                        o.optDouble("weightKg"),
+                        o.optString("source", "MANUAL"),
+                        o.optString("healthConnectRecordId", null)
+                ));
             }
         } catch (JSONException e) { e.printStackTrace(); }
         return list;
@@ -422,7 +452,19 @@ public class DataManager {
 
     public static void saveExerciseRecord(Context context, ExerciseRecord record) {
         List<ExerciseRecord> history = getExerciseHistory(context);
-        history.add(0, record);
+        boolean updated = false;
+        if (record.getHealthConnectRecordId() != null && !record.getHealthConnectRecordId().isEmpty()) {
+            for (int i = 0; i < history.size(); i++) {
+                if (record.getHealthConnectRecordId().equals(history.get(i).getHealthConnectRecordId())) {
+                    history.set(i, record);
+                    updated = true;
+                    break;
+                }
+            }
+        }
+        if (!updated) {
+            history.add(0, record);
+        }
         JSONArray arr = new JSONArray();
         for (ExerciseRecord item : history) {
             try {
@@ -430,6 +472,9 @@ public class DataManager {
                 o.put("date", item.getDate()); o.put("dateKey", item.getDateKey());
                 o.put("time", item.getTime()); o.put("exerciseType", item.getExerciseType());
                 o.put("durationMinutes", item.getDurationMinutes());
+                o.put("caloriesBurned", item.getCaloriesBurned());
+                o.put("source", item.getSource());
+                o.put("healthConnectRecordId", item.getHealthConnectRecordId());
                 arr.put(o);
             } catch (JSONException e) { e.printStackTrace(); }
         }
@@ -443,7 +488,16 @@ public class DataManager {
             JSONArray arr = new JSONArray(json);
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.getJSONObject(i);
-                list.add(new ExerciseRecord(o.optString("date"), o.optString("dateKey"), o.optString("time"), o.optString("exerciseType"), o.optInt("durationMinutes")));
+                list.add(new ExerciseRecord(
+                        o.optString("date"),
+                        o.optString("dateKey"),
+                        o.optString("time"),
+                        o.optString("exerciseType"),
+                        o.optInt("durationMinutes"),
+                        o.optDouble("caloriesBurned", 0.0),
+                        o.optString("source", "MANUAL"),
+                        o.optString("healthConnectRecordId", null)
+                ));
             }
         } catch (JSONException e) { e.printStackTrace(); }
         return list;
@@ -466,7 +520,19 @@ public class DataManager {
 
     public static void saveSleepRecord(Context context, SleepRecord record) {
         List<SleepRecord> history = getSleepHistory(context);
-        history.add(0, record);
+        boolean updated = false;
+        if (record.getHealthConnectRecordId() != null && !record.getHealthConnectRecordId().isEmpty()) {
+            for (int i = 0; i < history.size(); i++) {
+                if (record.getHealthConnectRecordId().equals(history.get(i).getHealthConnectRecordId())) {
+                    history.set(i, record);
+                    updated = true;
+                    break;
+                }
+            }
+        }
+        if (!updated) {
+            history.add(0, record);
+        }
         JSONArray arr = new JSONArray();
         for (SleepRecord item : history) {
             try {
@@ -474,6 +540,8 @@ public class DataManager {
                 o.put("date", item.getDate()); o.put("dateKey", item.getDateKey());
                 o.put("sleepTime", item.getSleepTime()); o.put("wakeTime", item.getWakeTime());
                 o.put("durationHours", item.getDurationHours());
+                o.put("source", item.getSource());
+                o.put("healthConnectRecordId", item.getHealthConnectRecordId());
                 arr.put(o);
             } catch (JSONException e) { e.printStackTrace(); }
         }
@@ -487,7 +555,15 @@ public class DataManager {
             JSONArray arr = new JSONArray(json);
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.getJSONObject(i);
-                list.add(new SleepRecord(o.optString("date"), o.optString("dateKey"), o.optString("sleepTime"), o.optString("wakeTime"), o.optDouble("durationHours")));
+                list.add(new SleepRecord(
+                        o.optString("date"),
+                        o.optString("dateKey"),
+                        o.optString("sleepTime"),
+                        o.optString("wakeTime"),
+                        o.optDouble("durationHours"),
+                        o.optString("source", "MANUAL"),
+                        o.optString("healthConnectRecordId", null)
+                ));
             }
         } catch (JSONException e) { e.printStackTrace(); }
         return list;
@@ -650,5 +726,115 @@ public class DataManager {
         getPrefs(context).edit()
                 .putString(getUserScopedKey(context, BASE_KEY_SAVED_REPORTS_HISTORY), arr.toString())
                 .apply();
+    }
+
+    // ==========================================
+    // HEALTH CONNECT PERSISTENCE & GOALS
+    // ==========================================
+
+    public static boolean isHealthConnectConnected(Context context) {
+        return getPrefs(context).getBoolean(getUserScopedKey(context, BASE_KEY_HEALTH_CONNECT_CONNECTED), false);
+    }
+
+    public static void setHealthConnectConnected(Context context, boolean connected) {
+        getPrefs(context).edit().putBoolean(getUserScopedKey(context, BASE_KEY_HEALTH_CONNECT_CONNECTED), connected).apply();
+    }
+
+    public static long getLastHealthConnectSyncTimestamp(Context context) {
+        return getPrefs(context).getLong(getUserScopedKey(context, BASE_KEY_HEALTH_CONNECT_LAST_SYNC), 0L);
+    }
+
+    public static void saveLastHealthConnectSyncTimestamp(Context context, long ts) {
+        getPrefs(context).edit().putLong(getUserScopedKey(context, BASE_KEY_HEALTH_CONNECT_LAST_SYNC), ts).apply();
+    }
+
+    public static int getUserStepGoal(Context context) {
+        return getPrefs(context).getInt(getUserScopedKey(context, BASE_KEY_STEP_GOAL), 10000);
+    }
+
+    public static void setUserStepGoal(Context context, int goal) {
+        getPrefs(context).edit().putInt(getUserScopedKey(context, BASE_KEY_STEP_GOAL), goal).apply();
+    }
+
+    public static void saveDailyActivitySummary(Context context, DailyActivitySummary summary) {
+        if (summary == null || summary.getDateKey() == null) return;
+        String key = getUserScopedKey(context, BASE_KEY_DAILY_ACTIVITY_PREFIX + summary.getDateKey());
+        getPrefs(context).edit().putString(key, summary.toJson().toString()).apply();
+    }
+
+    public static DailyActivitySummary getDailyActivitySummary(Context context, String dateKey) {
+        String key = getUserScopedKey(context, BASE_KEY_DAILY_ACTIVITY_PREFIX + dateKey);
+        String json = getPrefs(context).getString(key, null);
+        if (json == null) return null;
+        try {
+            return DailyActivitySummary.fromJson(new JSONObject(json));
+        } catch (JSONException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public static void saveActivityRecord(Context context, ActivityRecord record) {
+        if (record == null) return;
+        List<ActivityRecord> history = getActivityHistory(context);
+        boolean updated = false;
+        if (record.getHealthConnectRecordId() != null && !record.getHealthConnectRecordId().isEmpty()) {
+            for (int i = 0; i < history.size(); i++) {
+                if (record.getHealthConnectRecordId().equals(history.get(i).getHealthConnectRecordId())) {
+                    history.set(i, record);
+                    updated = true;
+                    break;
+                }
+            }
+        }
+        if (!updated) {
+            history.add(0, record);
+        }
+        JSONArray arr = new JSONArray();
+        for (ActivityRecord r : history) {
+            arr.put(r.toJson());
+        }
+        getPrefs(context).edit().putString(getUserScopedKey(context, BASE_KEY_ACTIVITY_HISTORY), arr.toString()).apply();
+    }
+
+    public static List<ActivityRecord> getActivityHistory(Context context) {
+        List<ActivityRecord> list = new ArrayList<>();
+        String json = getPrefs(context).getString(getUserScopedKey(context, BASE_KEY_ACTIVITY_HISTORY), "[]");
+        try {
+            JSONArray arr = new JSONArray(json);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject obj = arr.getJSONObject(i);
+                ActivityRecord r = ActivityRecord.fromJson(obj);
+                if (r != null) list.add(r);
+            }
+        } catch (JSONException e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    public static int getPedometerSteps(Context context, String dateKey) {
+        String key = getUserScopedKey(context, BASE_KEY_PEDOMETER_STEPS_PREFIX + dateKey);
+        return getPrefs(context).getInt(key, 0);
+    }
+
+    public static void savePedometerSteps(Context context, String dateKey, int steps) {
+        String key = getUserScopedKey(context, BASE_KEY_PEDOMETER_STEPS_PREFIX + dateKey);
+        getPrefs(context).edit().putInt(key, Math.max(0, steps)).apply();
+    }
+
+    public static void incrementPedometerSteps(Context context, String dateKey, int count) {
+        int current = getPedometerSteps(context, dateKey);
+        savePedometerSteps(context, dateKey, current + count);
+    }
+
+    public static int getStepCounterBaseline(Context context, String dateKey) {
+        String key = getUserScopedKey(context, BASE_KEY_PEDOMETER_BASELINE_PREFIX + dateKey);
+        return getPrefs(context).getInt(key, -1);
+    }
+
+    public static void saveStepCounterBaseline(Context context, String dateKey, int baseline) {
+        String key = getUserScopedKey(context, BASE_KEY_PEDOMETER_BASELINE_PREFIX + dateKey);
+        getPrefs(context).edit().putInt(key, baseline).apply();
     }
 }

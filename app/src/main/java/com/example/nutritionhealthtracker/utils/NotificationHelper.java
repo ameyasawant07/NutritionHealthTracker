@@ -115,4 +115,28 @@ public class NotificationHelper {
                 null
         );
     }
+
+    public static void showSmartStepNotification(Context context) {
+        String todayKey = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        com.example.nutritionhealthtracker.models.DailyActivitySummary summary = DataManager.getDailyActivitySummary(context, todayKey);
+        int stepGoal = DataManager.getUserStepGoal(context);
+        int steps = summary != null ? summary.getSteps() : 0;
+        int remaining = Math.max(0, stepGoal - steps);
+
+        String message;
+        if (remaining == 0) {
+            message = "🎉 Great job! You achieved your step goal of " + String.format(java.util.Locale.US, "%,d", stepGoal) + " steps today!";
+        } else {
+            message = "You're at " + String.format(java.util.Locale.US, "%,d", steps) + " steps today. Only " + String.format(java.util.Locale.US, "%,d", remaining) + " steps left to reach your goal!";
+        }
+
+        showNotification(
+                context,
+                1008,
+                CHANNEL_SUMMARY,
+                "👣 Today's Step Progress",
+                message,
+                new Intent(context, com.example.nutritionhealthtracker.MainActivity.class)
+        );
+    }
 }

@@ -33,7 +33,7 @@ public class SleepHistoryAdapter extends RecyclerView.Adapter<SleepHistoryAdapte
         if (str.matches("\\d{4}-\\d{2}-\\d{2}")) {
             try {
                 SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-                SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+                SimpleDateFormat outputFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
                 Date date = inputFormat.parse(str);
                 if (date != null) {
                     return outputFormat.format(date);
@@ -56,7 +56,8 @@ public class SleepHistoryAdapter extends RecyclerView.Adapter<SleepHistoryAdapte
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         SleepRecord record = records.get(position);
         holder.tvDate.setText(formatDate(record.getDate()));
-        holder.tvTimes.setText(record.getSleepTime() + " – " + record.getWakeTime());
+        String sourceTag = "HEALTH_CONNECT".equalsIgnoreCase(record.getSource()) ? "Health Connect" : "Manual";
+        holder.tvTimes.setText(record.getSleepTime() + " – " + record.getWakeTime() + " • " + sourceTag);
         holder.tvDuration.setText(String.format(Locale.US, "%.1f hrs", record.getDurationHours()));
     }
 

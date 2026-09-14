@@ -33,7 +33,7 @@ public class NutritionHistoryAdapter extends RecyclerView.Adapter<NutritionHisto
         if (str.matches("\\d{4}-\\d{2}-\\d{2}")) {
             try {
                 SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-                SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+                SimpleDateFormat outputFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
                 Date date = inputFormat.parse(str);
                 if (date != null) {
                     return outputFormat.format(date);

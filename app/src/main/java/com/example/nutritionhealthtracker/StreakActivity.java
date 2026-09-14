@@ -13,8 +13,8 @@ import com.google.android.material.card.MaterialCardView;
 public class StreakActivity extends AppCompatActivity {
 
     private TextView tvCurrentStreak, tvLongestStreak;
-    private TextView tvBadge3, tvBadge7, tvBadge14, tvBadge30;
-    private MaterialCardView cardBadge3, cardBadge7, cardBadge14, cardBadge30;
+    private TextView tvBadge3, tvBadge7, tvBadge14, tvBadge30, tvBadge100;
+    private MaterialCardView cardBadge3, cardBadge7, cardBadge14, cardBadge30, cardBadge100;
     private Toolbar toolbar;
 
     @Override
@@ -35,11 +35,13 @@ public class StreakActivity extends AppCompatActivity {
         tvBadge7 = findViewById(R.id.tvBadge7Status);
         tvBadge14 = findViewById(R.id.tvBadge14Status);
         tvBadge30 = findViewById(R.id.tvBadge30Status);
+        tvBadge100 = findViewById(R.id.tvBadge100Status);
 
         cardBadge3 = findViewById(R.id.cardBadge3);
         cardBadge7 = findViewById(R.id.cardBadge7);
         cardBadge14 = findViewById(R.id.cardBadge14);
         cardBadge30 = findViewById(R.id.cardBadge30);
+        cardBadge100 = findViewById(R.id.cardBadge100);
 
         loadStreakData();
     }
@@ -63,6 +65,7 @@ public class StreakActivity extends AppCompatActivity {
         updateBadge(cardBadge7, tvBadge7, longest >= 7, "7 Days Reached!");
         updateBadge(cardBadge14, tvBadge14, longest >= 14, "14 Days Reached!");
         updateBadge(cardBadge30, tvBadge30, longest >= 30, "30 Days Reached!");
+        updateBadge(cardBadge100, tvBadge100, longest >= 100, "👑 100 Days Legend!");
     }
 
     private void updateBadge(MaterialCardView card, TextView text, boolean unlocked, String unlockedMsg) {

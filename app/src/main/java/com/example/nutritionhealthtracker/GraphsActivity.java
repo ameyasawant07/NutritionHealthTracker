@@ -35,10 +35,10 @@ import java.util.List;
 public class GraphsActivity extends AppCompatActivity {
 
     private enum ChartType {
-        WEIGHT, BMI, WATER, CALORIES, EXERCISE, SLEEP, MEALS
+        STEPS, WEIGHT, BMI, WATER, CALORIES, EXERCISE, SLEEP, MEALS
     }
 
-    private ChartType currentType = ChartType.WEIGHT;
+    private ChartType currentType = ChartType.STEPS;
 
     private MaterialButtonToggleGroup toggleGroup;
     private TextView tvTitle;
@@ -68,7 +68,8 @@ public class GraphsActivity extends AppCompatActivity {
 
         toggleGroup.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (isChecked) {
-                if (checkedId == R.id.btnChartWeight) currentType = ChartType.WEIGHT;
+                if (checkedId == R.id.btnChartSteps) currentType = ChartType.STEPS;
+                else if (checkedId == R.id.btnChartWeight) currentType = ChartType.WEIGHT;
                 else if (checkedId == R.id.btnChartBMI) currentType = ChartType.BMI;
                 else if (checkedId == R.id.btnChartWater) currentType = ChartType.WATER;
                 else if (checkedId == R.id.btnChartCalories) currentType = ChartType.CALORIES;
@@ -92,22 +93,29 @@ public class GraphsActivity extends AppCompatActivity {
         lineChart.setTouchEnabled(true);
         lineChart.setDragEnabled(true);
         lineChart.setScaleEnabled(true);
+        lineChart.setExtraBottomOffset(25f);
 
         XAxis lineX = lineChart.getXAxis();
         lineX.setPosition(XAxis.XAxisPosition.BOTTOM);
         lineX.setGranularity(1f);
+        lineX.setLabelRotationAngle(-45f);
+        lineX.setAvoidFirstLastClipping(true);
 
         barChart.getDescription().setEnabled(false);
         barChart.getLegend().setEnabled(true);
         barChart.setTouchEnabled(true);
+        barChart.setExtraBottomOffset(25f);
 
         XAxis barX = barChart.getXAxis();
         barX.setPosition(XAxis.XAxisPosition.BOTTOM);
         barX.setGranularity(1f);
+        barX.setLabelRotationAngle(-45f);
+        barX.setAvoidFirstLastClipping(true);
     }
 
     private void renderActiveChart() {
         switch (currentType) {
+            case STEPS: renderStepsChart(); break;
             case WEIGHT: renderWeightChart(); break;
             case BMI: renderBMIChart(); break;
             case WATER: renderWaterChart(); break;
@@ -136,6 +144,58 @@ public class GraphsActivity extends AppCompatActivity {
         barChart.setVisibility(View.VISIBLE);
     }
 
+    private String formatDateLabel(String dateStr) {
+        if (dateStr == null || dateStr.trim().isEmpty()) return "";
+        String str = dateStr.trim();
+
+        // 1. Strip time if present (e.g. "14 Sep 2026, 01:46 PM" -> "14 Sep 2026")
+        if (str.contains(",")) {
+            str = str.split(",")[0].trim();
+        }
+
+        // 2. If already in dd/MM/yyyy or dd/MM format
+        if (str.matches("\\d{2}/\\d{2}/\\d{4}")) return str.substring(0, 5);
+        if (str.matches("\\d{2}/\\d{2}")) return str;
+
+        // 3. Try parsing yyyy-MM-dd
+        if (str.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            try {
+                java.text.SimpleDateFormat inFormat = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+                java.text.SimpleDateFormat outFormat = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US);
+                java.util.Date d = inFormat.parse(str);
+                if (d != null) return outFormat.format(d);
+            } catch (Exception ignored) {}
+        }
+
+        // 4. Try parsing "dd MMM yyyy" or "dd MMMM yyyy" (e.g. 14 Sep 2026 or 14 September 2026)
+        if (str.matches("\\d{1,2}\\s+[A-Za-z]{3,9}\\s+\\d{4}")) {
+            try {
+                java.text.SimpleDateFormat inFormat = new java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.US);
+                java.text.SimpleDateFormat outFormat = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US);
+                java.util.Date d = inFormat.parse(str);
+                if (d != null) return outFormat.format(d);
+            } catch (Exception ignored) {}
+            try {
+                java.text.SimpleDateFormat inFormat = new java.text.SimpleDateFormat("dd MMMM yyyy", java.util.Locale.US);
+                java.text.SimpleDateFormat outFormat = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US);
+                java.util.Date d = inFormat.parse(str);
+                if (d != null) return outFormat.format(d);
+            } catch (Exception ignored) {}
+        }
+
+        // 5. Try parsing "dd MMM"
+        if (str.matches("\\d{1,2}\\s+[A-Za-z]{3,9}")) {
+            try {
+                java.text.SimpleDateFormat inFormat = new java.text.SimpleDateFormat("dd MMM", java.util.Locale.US);
+                java.text.SimpleDateFormat outFormat = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US);
+                java.util.Date d = inFormat.parse(str);
+                if (d != null) return outFormat.format(d);
+            } catch (Exception ignored) {}
+        }
+
+        return str;
+    }
+
     private void renderWeightChart() {
         tvTitle.setText("⚖️ Weight Progress Trend (kg)");
         List<WeightRecord> records = DataManager.getWeightHistory(this);
@@ -153,7 +213,7 @@ public class GraphsActivity extends AppCompatActivity {
         for (int i = 0; i < sorted.size(); i++) {
             WeightRecord r = sorted.get(i);
             entries.add(new Entry(i, (float) r.getWeightKg()));
-            labels.add(r.getDate().length() > 6 ? r.getDate().substring(0, 6) : r.getDate());
+            labels.add(formatDateLabel(r.getDate()));
         }
 
         LineDataSet dataSet = new LineDataSet(entries, "Weight (kg)");
@@ -164,6 +224,7 @@ public class GraphsActivity extends AppCompatActivity {
         dataSet.setValueTextSize(10f);
 
         lineChart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+        lineChart.getXAxis().setLabelCount(Math.min(labels.size(), 6), false);
         lineChart.setData(new LineData(dataSet));
         lineChart.invalidate();
         showLineChart();
@@ -186,7 +247,7 @@ public class GraphsActivity extends AppCompatActivity {
         for (int i = 0; i < sorted.size(); i++) {
             BMIRecord r = sorted.get(i);
             entries.add(new Entry(i, (float) r.getBmi()));
-            labels.add(r.getDate().length() > 6 ? r.getDate().substring(0, 6) : r.getDate());
+            labels.add(formatDateLabel(r.getDate()));
         }
 
         LineDataSet dataSet = new LineDataSet(entries, "BMI Score");
@@ -196,6 +257,7 @@ public class GraphsActivity extends AppCompatActivity {
         dataSet.setCircleRadius(5f);
 
         lineChart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+        lineChart.getXAxis().setLabelCount(Math.min(labels.size(), 6), false);
         lineChart.setData(new LineData(dataSet));
         lineChart.invalidate();
         showLineChart();
@@ -218,13 +280,14 @@ public class GraphsActivity extends AppCompatActivity {
         for (int i = 0; i < sorted.size(); i++) {
             WaterRecord r = sorted.get(i);
             entries.add(new BarEntry(i, r.getConsumedMl()));
-            labels.add(r.getDate().length() > 6 ? r.getDate().substring(0, 6) : r.getDate());
+            labels.add(formatDateLabel(r.getDate()));
         }
 
         BarDataSet dataSet = new BarDataSet(entries, "Water Intake (ml)");
         dataSet.setColor(Color.parseColor("#0288D1"));
 
         barChart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+        barChart.getXAxis().setLabelCount(Math.min(labels.size(), 6), false);
         barChart.setData(new BarData(dataSet));
         barChart.invalidate();
         showBarChart();
@@ -247,13 +310,14 @@ public class GraphsActivity extends AppCompatActivity {
         for (int i = 0; i < sorted.size(); i++) {
             NutritionRecord r = sorted.get(i);
             entries.add(new BarEntry(i, r.getCalories()));
-            labels.add(r.getDate().length() > 6 ? r.getDate().substring(0, 6) : r.getDate());
+            labels.add(formatDateLabel(r.getDate()));
         }
 
         BarDataSet dataSet = new BarDataSet(entries, "Calories (kcal)");
         dataSet.setColor(Color.parseColor("#FF9800"));
 
         barChart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+        barChart.getXAxis().setLabelCount(Math.min(labels.size(), 6), false);
         barChart.setData(new BarData(dataSet));
         barChart.invalidate();
         showBarChart();
@@ -276,13 +340,14 @@ public class GraphsActivity extends AppCompatActivity {
         for (int i = 0; i < sorted.size(); i++) {
             ExerciseRecord r = sorted.get(i);
             entries.add(new BarEntry(i, r.getDurationMinutes()));
-            labels.add(r.getDate().length() > 6 ? r.getDate().substring(0, 6) : r.getDate());
+            labels.add(formatDateLabel(r.getDate()));
         }
 
         BarDataSet dataSet = new BarDataSet(entries, "Exercise (minutes)");
         dataSet.setColor(Color.parseColor("#9C27B0"));
 
         barChart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+        barChart.getXAxis().setLabelCount(Math.min(labels.size(), 6), false);
         barChart.setData(new BarData(dataSet));
         barChart.invalidate();
         showBarChart();
@@ -305,13 +370,14 @@ public class GraphsActivity extends AppCompatActivity {
         for (int i = 0; i < sorted.size(); i++) {
             SleepRecord r = sorted.get(i);
             entries.add(new BarEntry(i, (float) r.getDurationHours()));
-            labels.add(r.getDate().length() > 6 ? r.getDate().substring(0, 6) : r.getDate());
+            labels.add(formatDateLabel(r.getDate()));
         }
 
         BarDataSet dataSet = new BarDataSet(entries, "Sleep (hours)");
         dataSet.setColor(Color.parseColor("#3F51B5"));
 
         barChart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+        barChart.getXAxis().setLabelCount(Math.min(labels.size(), 6), false);
         barChart.setData(new BarData(dataSet));
         barChart.invalidate();
         showBarChart();
@@ -341,13 +407,58 @@ public class GraphsActivity extends AppCompatActivity {
 
             int percent = (int) ((count / 4.0) * 100);
             entries.add(new BarEntry(i, percent));
-            labels.add(r.getDate().length() > 6 ? r.getDate().substring(0, 6) : r.getDate());
+            labels.add(formatDateLabel(r.getDate()));
         }
 
         BarDataSet dataSet = new BarDataSet(entries, "Meal Log Completion (%)");
         dataSet.setColor(Color.parseColor("#009688"));
 
         barChart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+        barChart.getXAxis().setLabelCount(Math.min(labels.size(), 6), false);
+        barChart.setData(new BarData(dataSet));
+        barChart.invalidate();
+        showBarChart();
+    }
+
+    private void renderStepsChart() {
+        tvTitle.setText("👣 Daily Step Counts");
+        java.text.SimpleDateFormat keyFormat = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US);
+        java.text.SimpleDateFormat labelFormat = new java.text.SimpleDateFormat("dd/MM", java.util.Locale.US);
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+
+        ArrayList<BarEntry> entries = new ArrayList<>();
+        ArrayList<String> labels = new ArrayList<>();
+
+        int entryIdx = 0;
+        for (int i = 6; i >= 0; i--) {
+            java.util.Calendar c = (java.util.Calendar) cal.clone();
+            c.add(java.util.Calendar.DAY_OF_YEAR, -i);
+            String dateKeyStr = keyFormat.format(c.getTime());
+            com.example.nutritionhealthtracker.models.DailyActivitySummary summary = DataManager.getDailyActivitySummary(this, dateKeyStr);
+            int steps = summary != null ? summary.getSteps() : 0;
+
+            entries.add(new BarEntry(entryIdx++, steps));
+            labels.add(labelFormat.format(c.getTime()));
+        }
+
+        boolean hasData = false;
+        for (BarEntry e : entries) {
+            if (e.getY() > 0) {
+                hasData = true;
+                break;
+            }
+        }
+
+        if (!hasData) {
+            showEmptyState();
+            return;
+        }
+
+        BarDataSet dataSet = new BarDataSet(entries, "Daily Steps");
+        dataSet.setColor(Color.parseColor("#4CAF50"));
+
+        barChart.getXAxis().setValueFormatter(new IndexAxisValueFormatter(labels));
+        barChart.getXAxis().setLabelCount(Math.min(labels.size(), 6), false);
         barChart.setData(new BarData(dataSet));
         barChart.invalidate();
         showBarChart();

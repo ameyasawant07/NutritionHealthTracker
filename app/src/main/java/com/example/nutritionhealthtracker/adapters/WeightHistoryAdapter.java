@@ -33,7 +33,7 @@ public class WeightHistoryAdapter extends RecyclerView.Adapter<WeightHistoryAdap
         if (str.matches("\\d{4}-\\d{2}-\\d{2}")) {
             try {
                 SimpleDateFormat inputFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-                SimpleDateFormat outputFormat = new SimpleDateFormat("dd MMM yyyy", Locale.US);
+                SimpleDateFormat outputFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
                 Date date = inputFormat.parse(str);
                 if (date != null) {
                     return outputFormat.format(date);
@@ -56,7 +56,8 @@ public class WeightHistoryAdapter extends RecyclerView.Adapter<WeightHistoryAdap
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         WeightRecord record = records.get(position);
         holder.tvDate.setText(formatDate(record.getDate()));
-        holder.tvTime.setText(record.getTime());
+        String sourceTag = "HEALTH_CONNECT".equalsIgnoreCase(record.getSource()) ? "Health Connect" : "Manual";
+        holder.tvTime.setText(record.getTime() + " • " + sourceTag);
         holder.tvWeight.setText(String.format(Locale.US, "%.1f kg", record.getWeightKg()));
     }
 
